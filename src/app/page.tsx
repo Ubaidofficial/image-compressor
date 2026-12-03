@@ -37,7 +37,7 @@ function buildMoreToolLinks() {
     "/png-to-webp",
     "/image-compressor",
   ]);
-  return [
+  const curated = [
     { href: "/jpg-compressor", label: "JPG Compressor" },
     { href: "/png-compressor", label: "PNG Compressor" },
     { href: "/webp-compressor", label: "WebP Compressor" },
@@ -49,7 +49,19 @@ function buildMoreToolLinks() {
     { href: "/compress-image-to-50kb", label: "Compress to 50KB" },
     { href: "/compress-image-to-200kb", label: "Compress to 200KB" },
   ].filter((link) => staticTools.has(link.href) || indexable.has(link.href));
+  // Every other published pSEO page, so each page in the sitemap gets a link
+  // from the homepage (Google's most-crawled page here). On 2026-12-03,
+  // 10KB, 500KB, 1MB and "Image Compressor to 200KB" were in the sitemap with
+  // no homepage link, and Google had never crawled them.
+  const linked = new Set([...curated.map((link) => link.href), ...LINKED_ELSEWHERE_ON_HOME]);
+  const rest = getIndexablePseoPages()
+    .filter((page) => !linked.has(`/${page.slug}`))
+    .map((page) => ({ href: `/${page.slug}`, label: page.h1.replace(/\s+Online$/i, "") }));
+  return [...curated, ...rest];
 }
+
+/** pSEO pages the homepage already links in its own sections (hero, 100KB highlight). */
+const LINKED_ELSEWHERE_ON_HOME = ["/compress-image-to-100kb"];
 
 const moreToolLinks = buildMoreToolLinks();
 
@@ -486,8 +498,8 @@ export default function Home() {
           },
           {
             task: "Compress a JPG image",
-            tool: "Compress JPG to 100KB",
-            href: "/compress-jpg-to-100kb",
+            tool: "JPG Compressor",
+            href: "/jpg-compressor",
           },
           {
             task: "Strict 100KB limit",
